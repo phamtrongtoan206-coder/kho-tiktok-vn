@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Giỏ Hàng — Kho Tiktok VN{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <h1>Giỏ Hàng <span class="gradient-text">Của Bạn</span></h1>
+
+        {% if items %}
+        <div class="cart-layout mt-1">
+            <div class="cart-items">
+                {% for item in items %}
+                <div class="cart-row glass">
+                    <img src="{{ item.profile_image }}" alt="{{ item.username }}" class="avatar">
+                    <div class="cart-info">
+                        <h3><a href="{{ url_for('products.product_detail', product_id=item.id) }}">{{ item.username }}</a></h3>
+                        <span class="muted small">{{ item.category }} &bull; {{ item.formatted_followers() }} follower</span>
+                    </div>
+                    <strong class="price">{{ "{:,.0f}".format(item.price) }}đ</strong>
+                    <form action="{{ url_for('cart.remove_from_cart', product_id=item.id) }}" method="POST">
+                        <button type="submit" class="btn btn-ghost btn-sm text-pink" aria-label="Xóa">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+
+            <aside class="cart-summary glass">
+                <h3>Tóm tắt đơn hàng</h3>
+                <div class="summary-line">
+                    <span>Số lượng ({{ items|length }})</span>
+                    <span>{{ "{:,.0f}".format(total) }}đ</span>
+                </div>
+                <div class="summary-line">
+                    <span>Phí trung gian (Demo)</span>
+                    <span class="text-cyan">0đ</span>
+                </div>
+                <hr>
+                <div class="summary-line total-line">
+                    <strong>Tổng cộng</strong>
+                    <strong class="price">{{ "{:,.0f}".format(total) }}đ</strong>
+                </div>
+                <a href="{{ url_for('cart.checkout') }}" class="btn btn-primary btn-block mt-1">Tiến hành thanh toán Demo</a>
+            </aside>
+        </div>
+        {% else %}
+        <div class="empty-state glass mt-1">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <h3>Giỏ hàng đang trống</h3>
+            <p class="muted">Hãy vào kho tài khoản để chọn kênh bạn quan tâm.</p>
+            <a href="{{ url_for('products.list_products') }}" class="btn btn-primary mt-1">Xem kho tài khoản</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

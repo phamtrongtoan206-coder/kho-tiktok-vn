@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Kho Tiktok VN — Sàn Tài Khoản TikTok Demo{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+</head>
+<body>
+    <div id="page-loader" class="page-loader" aria-hidden="true">
+        <div class="loader-ring"></div>
+        <span class="loader-brand">KHO TIKTOK VN</span>
+    </div>
+
+    <canvas id="particles-canvas" aria-hidden="true"></canvas>
+
+    <header class="navbar" id="navbar">
+        <div class="container nav-inner">
+            <a href="{{ url_for('main.index') }}" class="brand-logo">
+                <span class="logo-icon"><i class="fa-brands fa-tiktok"></i></span>
+                <span class="logo-text">Kho <span class="gradient-text">Tiktok VN</span></span>
+            </a>
+
+            <nav class="nav-links" id="nav-links">
+                <a href="{{ url_for('main.index') }}">Trang chủ</a>
+                <a href="{{ url_for('products.list_products') }}">Kho tài khoản</a>
+                {% if current_user and current_user.is_admin %}
+                    <a href="{{ url_for('admin.dashboard') }}" class="admin-pill">Quản trị</a>
+                {% endif %}
+            </nav>
+
+            <div class="nav-actions">
+                <a href="{{ url_for('cart.view_cart') }}" class="icon-btn cart-btn" aria-label="Giỏ hàng">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span class="badge">{{ cart_count }}</span>
+                </a>
+                {% if current_user %}
+                    <a href="{{ url_for('auth.profile') }}" class="btn btn-ghost btn-sm">
+                        <i class="fa-regular fa-user"></i> {{ current_user.username }}
+                    </a>
+                    <a href="{{ url_for('auth.logout') }}" class="btn btn-outline btn-sm">Đăng xuất</a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-ghost btn-sm">Đăng nhập</a>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Đăng ký</a>
+                {% endif %}
+                <button class="menu-toggle" id="menu-toggle" aria-label="Mở menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container flash-container">
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">
+                        <span>{{ message }}</span>
+                        <button class="flash-close" onclick="this.parentElement.remove()">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main class="page-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-grid">
+            <div>
+                <a href="{{ url_for('main.index') }}" class="brand-logo">
+                    <span class="logo-icon"><i class="fa-brands fa-tiktok"></i></span>
+                    <span class="logo-text">Kho <span class="gradient-text">Tiktok VN</span></span>
+                </a>
+                <p class="muted mt-1">
+                    Giao diện sàn thương mại điện tử minh họa xây dựng bằng Python Flask. Các tài khoản hiển thị là dữ liệu mẫu giả lập, không liên kết với TikTok.
+                </p>
+            </div>
+            <div>
+                <h4>Danh mục</h4>
+                <ul>
+                    <li><a href="{{ url_for('products.list_products') }}">Tất cả tài khoản</a></li>
+                    <li><a href="{{ url_for('products.list_products', category='Âm nhạc & Nhảy') }}">Âm nhạc &amp; Nhảy</a></li>
+                    <li><a href="{{ url_for('products.list_products', category='Game & Esports') }}">Game &amp; Esports</a></li>
+                    <li><a href="{{ url_for('products.list_products', category='Công nghệ & AI') }}">Công nghệ &amp; AI</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Tài khoản</h4>
+                <ul>
+                    <li><a href="{{ url_for('cart.view_cart') }}">Giỏ hàng</a></li>
+                    <li><a href="{{ url_for('auth.profile') }}">Hồ sơ &amp; Đơn hàng</a></li>
+                    <li><a href="{{ url_for('auth.login') }}">Đăng nhập</a></li>
+                    <li><a href="{{ url_for('auth.register') }}">Đăng ký</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Lưu ý tuân thủ</h4>
+                <p class="muted small">
+                    Mọi tin đăng cần tuân thủ điều khoản nền tảng và xác minh quyền sở hữu. Quy trình thanh toán hiện tại chỉ dùng để mô phỏng (Demo).
+                </p>
+            </div>
+        </div>
+        <div class="container footer-bottom">
+            <span class="muted small">&copy; 2026 Kho Tiktok VN. Phiên bản Demo.</span>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/animations.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

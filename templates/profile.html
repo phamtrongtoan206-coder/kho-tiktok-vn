@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Hồ Sơ Cá Nhân — Kho Tiktok VN{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="glass profile-banner">
+            <div>
+                <h1>{{ user.username }}</h1>
+                <p class="muted">{{ user.email }} &bull; Tham gia từ {{ user.created_at.strftime('%m/%Y') }}</p>
+            </div>
+            <span class="pill-badge">{{ user.role|upper }}</span>
+        </div>
+
+        <h2 class="mt-2">Lịch Sử <span class="gradient-text">Đơn Hàng</span></h2>
+        {% if orders %}
+        <div class="table-wrap glass mt-1">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Mã đơn</th><th>Ngày đặt</th><th>Số lượng</th><th>Tổng tiền</th><th>Trạng thái</th></tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td>#{{ order.id }}</td>
+                        <td>{{ order.created_at.strftime('%d/%m/%Y') }}</td>
+                        <td>{{ order.items|length }}</td>
+                        <td class="price">{{ "{:,.0f}".format(order.total_price) }}đ</td>
+                        <td><span class="status-pill">{{ order.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="muted mt-1">Bạn chưa có đơn hàng nào.</p>
+        {% endif %}
+
+        <h2 class="mt-2">Kênh Đã <span class="gradient-text">Yêu Thích</span></h2>
+        {% if favorites %}
+        <div class="product-grid mt-1">
+            {% for fav in favorites %}
+            <article class="product-card glass">
+                <div class="card-top">
+                    <img src="{{ fav.product.profile_image }}" alt="{{ fav.product.username }}" class="avatar">
+                    <div>
+                        <h3>{{ fav.product.username }}</h3>
+                        <span class="cat-tag">{{ fav.product.category }}</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <span class="price">{{ "{:,.0f}".format(fav.product.price) }}đ</span>
+                    <a href="{{ url_for('products.product_detail', product_id=fav.product.id) }}" class="btn btn-outline btn-sm">Xem</a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="muted mt-1">Bạn chưa lưu kênh yêu thích nào.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

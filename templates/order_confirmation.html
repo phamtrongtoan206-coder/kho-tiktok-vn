@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Đặt Hàng Thành Công — Kho Tiktok VN{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="glass confirmation-card">
+            <div class="confirm-icon"><i class="fa-solid fa-circle-check"></i></div>
+            <h1>Đặt Hàng Demo <span class="gradient-text">Thành Công</span></h1>
+            <p class="muted">Mã đơn #{{ order.id }} &bull; {{ order.created_at.strftime('%d/%m/%Y %H:%M') }}</p>
+
+            <div class="confirm-details">
+                <div class="summary-line"><span>Người mua</span><strong>{{ order.full_name }}</strong></div>
+                <div class="summary-line"><span>Email</span><strong>{{ order.contact_email }}</strong></div>
+                <div class="summary-line"><span>Trạng thái</span><strong class="text-cyan">{{ order.status }}</strong></div>
+                <div class="summary-line"><span>Tổng tiền (Demo)</span><strong class="price">{{ "{:,.0f}".format(order.total_price) }}đ</strong></div>
+            </div>
+
+            <div class="mt-1">
+                <a href="{{ url_for('auth.profile') }}" class="btn btn-primary">Xem lịch sử đơn hàng</a>
+                <a href="{{ url_for('products.list_products') }}" class="btn btn-outline">Tiếp tục xem kho</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

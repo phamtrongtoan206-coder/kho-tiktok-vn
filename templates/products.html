@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Kho Tài Khoản — Kho Tiktok VN{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="page-head">
+            <h1>Kho <span class="gradient-text">Tài Khoản</span></h1>
+            <p class="muted">Lọc danh sách tài khoản mẫu theo chủ đề, số lượng follower và mức giá.</p>
+        </div>
+
+        <form method="GET" action="{{ url_for('products.list_products') }}" class="filter-bar glass">
+            <input type="text" name="q" value="{{ search }}" placeholder="Tìm theo tên kênh...">
+            <select name="category">
+                <option value="">Tất cả danh mục</option>
+                {% for cat in categories %}
+                    <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+            <input type="number" name="min_followers" value="{{ min_followers }}" placeholder="Follower tối thiểu" min="0">
+            <input type="number" name="max_price" value="{{ max_price }}" placeholder="Giá tối đa (VNĐ)" min="0" step="100000">
+            <select name="sort">
+                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Mới nhất</option>
+                <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Giá thấp đến cao</option>
+                <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Giá cao đến thấp</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Lọc</button>
+            <a href="{{ url_for('products.list_products') }}" class="btn btn-ghost">Đặt lại</a>
+        </form>
+
+        {% if products %}
+        <div class="product-grid">
+            {% for product in products %}
+            <article class="product-card glass {% if not product.is_available %}sold-card{% endif %}">
+                <div class="card-top">
+                    <img src="{{ product.profile_image }}" alt="{{ product.username }}" class="avatar">
+                    <div>
+                        <h3>{{ product.username }}</h3>
+                        <span class="cat-tag">{{ product.category }}</span>
+                    </div>
+                    <form action="{{ url_for('products.toggle_favorite', product_id=product.id) }}" method="POST" class="fav-form">
+                        <button type="submit" class="fav-btn {% if product.id in favorite_ids %}active{% endif %}" aria-label="Yêu thích">
+                            <i class="fa-solid fa-heart"></i>
+                        </button>
+                    </form>
+                </div>
+                <div class="metrics-row">
+                    <div><small>Follower</small><strong>{{ product.formatted_followers() }}</strong></div>
+                    <div><small>Lượt thích</small><strong>{{ product.formatted_likes() }}</strong></div>
+                    <div>
+                        <small>Tình trạng</small>
+                        <strong class="{% if product.is_available %}text-cyan{% else %}text-pink{% endif %}">
+                            {{ "Còn hàng" if product.is_available else "Đã bán" }}
+                        </strong>
+                    </div>
+                </div>
+                <p class="card-desc">{{ product.description[:100] }}...</p>
+                <div class="card-footer">
+                    <span class="price">{{ "{:,.0f}".format(product.price) }}đ</span>
+                    <div class="card-actions">
+                        <a href="{{ url_for('products.product_detail', product_id=product.id) }}" class="btn btn-outline btn-sm">Chi tiết</a>
+                        {% if product.is_available %}
+                        <form action="{{ url_for('cart.add_to_cart', product_id=product.id) }}" method="POST">
+                            <button type="submit" class="btn btn-primary btn-sm">Thêm giỏ</button>
+                        </form>
+                        {% else %}
+                        <button class="btn btn-disabled btn-sm" disabled>Đã bán</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state glass">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <h3>Không tìm thấy tài khoản phù hợp</h3>
+            <p class="muted">Hãy thử mở rộng bộ lọc hoặc đặt lại điều kiện tìm kiếm.</p>
+            <a href="{{ url_for('products.list_products') }}" class="btn btn-primary mt-1">Đặt lại bộ lọc</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

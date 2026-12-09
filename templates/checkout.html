@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Thanh Toán Demo — Kho Tiktok VN{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <h1>Thanh Toán <span class="gradient-text">Demo</span></h1>
+        <p class="muted">Quy trình thanh toán giả lập, không phát sinh giao dịch tiền thật.</p>
+
+        <div class="cart-layout mt-1">
+            <form method="POST" action="{{ url_for('cart.checkout') }}" class="glass form-card">
+                <h3>Thông tin người mua</h3>
+                <div class="form-group">
+                    <label for="full_name">Họ và tên</label>
+                    <input type="text" id="full_name" name="full_name" required placeholder="Nguyễn Văn A">
+                </div>
+                <div class="form-group">
+                    <label for="contact_email">Email nhận thông tin</label>
+                    <input type="email" id="contact_email" name="contact_email" value="{{ current_user.email }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="payment_method">Phương thức thanh toán (Demo)</label>
+                    <select id="payment_method" name="payment_method">
+                        <option value="Chuyển khoản VietQR (Demo)">Chuyển khoản VietQR (Mô phỏng)</option>
+                        <option value="Trung gian Demo">Giao dịch trung gian (Mô phỏng)</option>
+                    </select>
+                </div>
+                <label class="checkbox-label">
+                    <input type="checkbox" name="terms_accepted" required>
+                    <span>Tôi hiểu đây là thanh toán Demo giả lập và tuân thủ điều khoản nền tảng.</span>
+                </label>
+                <button type="submit" class="btn btn-primary btn-block mt-1">Xác nhận đơn Demo ({{ "{:,.0f}".format(total) }}đ)</button>
+            </form>
+
+            <aside class="cart-summary glass">
+                <h3>Sản phẩm trong đơn</h3>
+                {% for item in items %}
+                <div class="summary-line">
+                    <span>{{ item.username }}</span>
+                    <span>{{ "{:,.0f}".format(item.price) }}đ</span>
+                </div>
+                {% endfor %}
+                <hr>
+                <div class="summary-line total-line">
+                    <strong>Tổng cộng</strong>
+                    <strong class="price">{{ "{:,.0f}".format(total) }}đ</strong>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}

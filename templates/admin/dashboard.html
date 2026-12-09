@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Trang Quản Trị — Kho Tiktok VN{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h1>Bảng Điều Khiển <span class="gradient-text">Quản Trị</span></h1>
+            <a href="{{ url_for('admin.manage_products') }}" class="btn btn-primary">Quản lý kho kênh</a>
+        </div>
+
+        <div class="kpi-grid mt-1">
+            <div class="kpi-card glass"><small>Tổng số kênh</small><strong>{{ total_products }}</strong></div>
+            <div class="kpi-card glass"><small>Tổng đơn hàng</small><strong>{{ total_orders }}</strong></div>
+            <div class="kpi-card glass"><small>Tổng thành viên</small><strong>{{ total_users }}</strong></div>
+            <div class="kpi-card glass"><small>Doanh thu Demo</small><strong class="text-cyan">{{ "{:,.0f}".format(total_revenue) }}đ</strong></div>
+        </div>
+
+        <h2 class="mt-2">Quản Lý <span class="gradient-text">Đơn Hàng</span></h2>
+        <div class="table-wrap glass mt-1">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Mã đơn</th><th>Khách hàng</th><th>Tổng tiền</th><th>Trạng thái</th><th>Cập nhật</th></tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr>
+                        <td>#{{ order.id }}</td>
+                        <td>{{ order.full_name }} ({{ order.contact_email }})</td>
+                        <td>{{ "{:,.0f}".format(order.total_price) }}đ</td>
+                        <td><span class="status-pill">{{ order.status }}</span></td>
+                        <td>
+                            <form action="{{ url_for('admin.update_order_status', order_id=order.id) }}" method="POST" class="inline-form">
+                                <select name="status">
+                                    <option value="Completed (Demo)" {% if order.status == 'Completed (Demo)' %}selected{% endif %}>Hoàn thành (Demo)</option>
+                                    <option value="Pending Verification" {% if order.status == 'Pending Verification' %}selected{% endif %}>Chờ xác minh</option>
+                                    <option value="Cancelled" {% if order.status == 'Cancelled' %}selected{% endif %}>Đã hủy</option>
+                                </select>
+                                <button type="submit" class="btn btn-outline btn-sm">Lưu</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="muted">Chưa có đơn hàng nào.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <h2 class="mt-2">Danh Sách <span class="gradient-text">Thành Viên</span></h2>
+        <div class="table-wrap glass mt-1">
+            <table class="data-table">
+                <thead>
+                    <tr><th>ID</th><th>Tên hiển thị</th><th>Email</th><th>Vai trò</th><th>Ngày tạo</th></tr>
+                </thead>
+                <tbody>
+                    {% for customer in customers %}
+                    <tr>
+                        <td>{{ customer.id }}</td>
+                        <td>{{ customer.username }}</td>
+                        <td>{{ customer.email }}</td>
+                        <td><span class="cat-tag">{{ customer.role }}</span></td>
+                        <td>{{ customer.created_at.strftime('%d/%m/%Y') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

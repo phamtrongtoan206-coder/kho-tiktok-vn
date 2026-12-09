@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Kho Tiktok VN — Sàn Tài Khoản TikTok Cao Cấp{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-glow"></div>
+    <div class="container hero-inner">
+        <span class="pill-badge fade-up">SÀN DEMO &bull; DỮ LIỆU MINH HỌA</span>
+        <h1 class="hero-title fade-up">
+            Khám Phá <span class="gradient-text">Kho Tiktok VN</span> Với Chỉ Số Minh Bạch
+        </h1>
+        <p class="hero-subtitle fade-up">
+            Tìm kiếm, lọc nhanh theo chủ đề, lượt theo dõi và ngân sách với giao diện nền tối hiện đại, tối ưu cho cả máy tính và điện thoại.
+        </p>
+
+        <form action="{{ url_for('products.list_products') }}" method="GET" class="hero-search glass fade-up">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" name="q" placeholder="Tìm theo tên kênh (VD: @neon.beats.demo)..." autocomplete="off">
+            <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+        </form>
+
+        <div class="hero-stats fade-up">
+            <div class="stat-item glass">
+                <strong class="counter" data-target="{{ stats.total_listings }}">{{ stats.total_listings }}</strong>
+                <span>Kênh mẫu trong kho</span>
+            </div>
+            <div class="stat-item glass">
+                <strong class="counter" data-target="{{ stats.total_users }}">{{ stats.total_users }}</strong>
+                <span>Thành viên đăng ký</span>
+            </div>
+            <div class="stat-item glass">
+                <strong class="counter" data-target="{{ stats.completed_orders }}">{{ stats.completed_orders }}</strong>
+                <span>Đơn hàng Demo</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Danh Mục <span class="gradient-text">Phổ Biến</span></h2>
+            <a href="{{ url_for('products.list_products') }}" class="link-accent">Xem tất cả &rarr;</a>
+        </div>
+        <div class="category-grid">
+            {% for cat in categories %}
+            <a href="{{ url_for('products.list_products', category=cat.name) }}" class="category-card glass reveal">
+                <i class="fa-solid {{ cat.icon }}"></i>
+                <span>{{ cat.name }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Tài Khoản <span class="gradient-text">Nổi Bật</span></h2>
+            <a href="{{ url_for('products.list_products') }}" class="link-accent">Vào kho tài khoản &rarr;</a>
+        </div>
+        <div class="product-grid">
+            {% for product in featured_products %}
+            <article class="product-card glass reveal">
+                <div class="card-top">
+                    <img src="{{ product.profile_image }}" alt="{{ product.username }}" class="avatar">
+                    <div>
+                        <h3>{{ product.username }}</h3>
+                        <span class="cat-tag">{{ product.category }}</span>
+                    </div>
+                    <form action="{{ url_for('products.toggle_favorite', product_id=product.id) }}" method="POST" class="fav-form">
+                        <button type="submit" class="fav-btn {% if product.id in favorite_ids %}active{% endif %}" aria-label="Yêu thích">
+                            <i class="fa-solid fa-heart"></i>
+                        </button>
+                    </form>
+                </div>
+                <div class="metrics-row">
+                    <div><small>Follower</small><strong>{{ product.formatted_followers() }}</strong></div>
+                    <div><small>Lượt thích</small><strong>{{ product.formatted_likes() }}</strong></div>
+                    <div><small>Trạng thái</small><strong class="status-text">{{ product.status }}</strong></div>
+                </div>
+                <p class="card-desc">{{ product.description[:95] }}...</p>
+                <div class="card-footer">
+                    <span class="price">{{ "{:,.0f}".format(product.price) }}đ</span>
+                    <div class="card-actions">
+                        <a href="{{ url_for('products.product_detail', product_id=product.id) }}" class="btn btn-outline btn-sm">Chi tiết</a>
+                        <form action="{{ url_for('cart.add_to_cart', product_id=product.id) }}" method="POST">
+                            <button type="submit" class="btn btn-primary btn-sm">Thêm giỏ</button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Mới Cập Nhật <span class="gradient-text">Gần Đây</span></h2>
+        </div>
+        <div class="product-grid">
+            {% for product in recent_products %}
+            <article class="product-card glass reveal">
+                <div class="card-top">
+                    <img src="{{ product.profile_image }}" alt="{{ product.username }}" class="avatar">
+                    <div>
+                        <h3>{{ product.username }}</h3>
+                        <span class="cat-tag">{{ product.category }}</span>
+                    </div>
+                </div>
+                <div class="metrics-row">
+                    <div><small>Follower</small><strong>{{ product.formatted_followers() }}</strong></div>
+                    <div><small>Lượt thích</small><strong>{{ product.formatted_likes() }}</strong></div>
+                    <div><small>Ngày đăng</small><strong>{{ product.created_at.strftime('%d/%m') }}</strong></div>
+                </div>
+                <div class="card-footer">
+                    <span class="price">{{ "{:,.0f}".format(product.price) }}đ</span>
+                    <a href="{{ url_for('products.product_detail', product_id=product.id) }}" class="btn btn-outline btn-sm">Xem kênh</a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Đánh Giá <span class="gradient-text">Khách Hàng</span></h2>
+        </div>
+        <div class="reviews-grid">
+            {% for review in reviews %}
+            <div class="review-card glass reveal">
+                <div class="stars">
+                    {% for _ in range(review.rating) %}<i class="fa-solid fa-star"></i>{% endfor %}
+                </div>
+                <p>"{{ review.text }}"</p>
+                <div class="reviewer">
+                    <strong>{{ review.name }}</strong>
+                    <span class="muted small">{{ review.role }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

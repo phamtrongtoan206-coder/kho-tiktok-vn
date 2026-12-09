@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ product.username }} — Kho Tiktok VN{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <a href="{{ url_for('products.list_products') }}" class="link-accent">&larr; Quay lại kho tài khoản</a>
+
+        <div class="detail-grid mt-1">
+            <div class="detail-main glass">
+                <div class="detail-header">
+                    <img src="{{ product.profile_image }}" alt="{{ product.username }}" class="avatar-lg">
+                    <div>
+                        <span class="cat-tag">{{ product.category }}</span>
+                        <h1>{{ product.username }}</h1>
+                        <p class="muted small">Mã kênh #{{ product.id }} &bull; Ngày đăng {{ product.created_at.strftime('%d/%m/%Y') }}</p>
+                    </div>
+                </div>
+
+                <div class="metrics-row detail-metrics">
+                    <div><small>Follower</small><strong>{{ "{:,}".format(product.followers) }}</strong></div>
+                    <div><small>Tổng lượt thích</small><strong>{{ "{:,}".format(product.likes) }}</strong></div>
+                    <div><small>Trạng thái</small><strong class="text-cyan">{{ product.status }}</strong></div>
+                    <div>
+                        <small>Tình trạng</small>
+                        <strong class="{% if product.is_available %}text-cyan{% else %}text-pink{% endif %}">
+                            {{ "Còn hàng" if product.is_available else "Đã bán" }}
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3>Thông tin chi tiết</h3>
+                    <p class="muted">{{ product.description }}</p>
+                </div>
+
+                <div class="detail-section">
+                    <h3>Điều kiện giao dịch &amp; Lưu ý</h3>
+                    <ul class="conditions-list">
+                        <li><i class="fa-solid fa-shield-halved text-cyan"></i> Đây là dữ liệu mẫu giả lập phục vụ trình diễn giao diện.</li>
+                        <li><i class="fa-solid fa-file-contract text-cyan"></i> Giao dịch thực tế cần tuân thủ điều khoản của TikTok và xác minh quyền sở hữu.</li>
+                        <li><i class="fa-solid fa-lock text-cyan"></i> Thanh toán trên web hiện tại là quy trình Demo, không thu tiền thật.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <aside class="detail-sidebar glass">
+                <span class="muted small">Giá niêm yết</span>
+                <div class="price-xl">{{ "{:,.0f}".format(product.price) }}đ</div>
+
+                {% if product.is_available %}
+                <form action="{{ url_for('cart.add_to_cart', product_id=product.id) }}" method="POST" class="mt-1">
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fa-solid fa-bag-shopping"></i> Thêm vào giỏ hàng
+                    </button>
+                </form>
+                {% else %}
+                <button class="btn btn-disabled btn-block mt-1" disabled>Tài khoản đã bán</button>
+                {% endif %}
+
+                <form action="{{ url_for('products.toggle_favorite', product_id=product.id) }}" method="POST" class="mt-1">
+                    <button type="submit" class="btn btn-outline btn-block">
+                        <i class="fa-solid fa-heart"></i>
+                        {{ "Bỏ khỏi yêu thích" if product.id in favorite_ids else "Lưu vào yêu thích" }}
+                    </button>
+                </form>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}
