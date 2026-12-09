@@ -33,7 +33,19 @@
                     <h3>Thông tin chi tiết</h3>
                     <p class="muted">{{ product.description }}</p>
                 </div>
-
+{% set gallery = product.gallery_list() %}
+{% if gallery %}
+<div class="detail-section">
+    <h3>Ảnh chỉ số &amp; Chi tiết kênh ({{ gallery|length }} ảnh)</h3>
+    <div class="gallery-grid">
+        {% for img_url in gallery %}
+        <a href="{{ img_url }}" target="_blank" rel="noopener" class="gallery-item" title="Bấm để xem ảnh lớn">
+            <img src="{{ img_url }}" alt="Ảnh chi tiết {{ product.username }}" loading="lazy">
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
                 <div class="detail-section">
                     <h3>Điều kiện giao dịch &amp; Lưu ý</h3>
                     <ul class="conditions-list">

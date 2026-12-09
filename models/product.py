@@ -17,6 +17,7 @@ class Product(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     is_available = db.Column(db.Boolean, default=True, nullable=False)
     is_featured = db.Column(db.Boolean, default=False, nullable=False)
+    gallery_images = db.Column(db.Text, default="")
 
     order_items = db.relationship("OrderItem", backref="product", lazy=True)
     favorites = db.relationship("Favorite", backref="product", lazy=True, cascade="all, delete-orphan")
@@ -34,3 +35,8 @@ class Product(db.Model):
         if self.likes >= 1_000:
             return f"{self.likes / 1_000:.1f}K"
         return str(self.likes)
+
+    def gallery_list(self):
+        if not self.gallery_images:
+            return []
+        return [url.strip() for url in self.gallery_images.splitlines() if url.strip()]

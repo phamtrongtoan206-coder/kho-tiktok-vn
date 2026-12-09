@@ -43,6 +43,7 @@ def manage_products():
 def add_product():
     username = request.form.get("username", "").strip()
     profile_image = request.form.get("profile_image", "").strip()
+    gallery_images = request.form.get("gallery_images", "").strip()
     category = request.form.get("category", "").strip()
     description = request.form.get("description", "").strip()
     status = request.form.get("status", "Demo Standard").strip()
@@ -78,6 +79,7 @@ def add_product():
     product = Product(
         username=username,
         profile_image=profile_image,
+        gallery_images=gallery_images,
         followers=followers,
         likes=likes,
         category=category,
@@ -106,6 +108,8 @@ def edit_product(product_id):
         product.description = request.form.get("description", product.description).strip()
         product.is_available = bool(request.form.get("is_available"))
         product.is_featured = bool(request.form.get("is_featured"))
+        if "gallery_images" in request.form:
+            product.gallery_images = request.form.get("gallery_images", "").strip()
         db.session.commit()
         flash(f"Updated {product.username}.", "success")
     except ValueError:
