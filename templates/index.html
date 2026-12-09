@@ -5,32 +5,32 @@
 <section class="hero">
     <div class="hero-glow"></div>
     <div class="container hero-inner">
-        <span class="pill-badge fade-up">SÀN DEMO &bull; DỮ LIỆU MINH HỌA</span>
+        <span class="pill-badge fade-up">GIAO DỊCH AN TOÀN • BẢO HÀNH UY TÍN</TÍN></span>
         <h1 class="hero-title fade-up">
             Khám Phá <span class="gradient-text">Kho Tiktok VN</span> Với Chỉ Số Minh Bạch
         </h1>
         <p class="hero-subtitle fade-up">
-            Tìm kiếm, lọc nhanh theo chủ đề, lượt theo dõi và ngân sách với giao diện nền tối hiện đại, tối ưu cho cả máy tính và điện thoại.
+            Lọc nhanh theo chủ đề, tệp khách hàng và ngân sách. Hỗ trợ kiểm tra chỉ số thực tế, bàn giao đầy đủ thông tin và bảo hành sau giao dịch.
         </p>
 
         <form action="{{ url_for('products.list_products') }}" method="GET" class="hero-search glass fade-up">
             <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" name="q" placeholder="Tìm theo tên kênh (VD: @neon.beats.demo)..." autocomplete="off">
+            <input type="text" name="q" placeholder="Tìm theo tên kênh (VD: @shop.thoitrang, @review.doan)..." autocomplete="off">
             <button type="submit" class="btn btn-primary">Tìm kiếm</button>
         </form>
 
         <div class="hero-stats fade-up">
             <div class="stat-item glass">
                 <strong class="counter" data-target="{{ stats.total_listings }}">{{ stats.total_listings }}</strong>
-                <span>Kênh mẫu trong kho</span>
+                <span>Kênh đang sẵn sàng</span>
             </div>
             <div class="stat-item glass">
                 <strong class="counter" data-target="{{ stats.total_users }}">{{ stats.total_users }}</strong>
-                <span>Thành viên đăng ký</span>
+                <span>Khách hàng tin dùng</span>
             </div>
             <div class="stat-item glass">
                 <strong class="counter" data-target="{{ stats.completed_orders }}">{{ stats.completed_orders }}</strong>
-                <span>Đơn hàng Demo</span>
+                <span>Giao dịch thành công</span>
             </div>
         </div>
     </div>
