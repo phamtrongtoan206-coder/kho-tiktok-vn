@@ -1,3 +1,6 @@
+import os
+import uuid
+from werkzeug.utils import secure_filename
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from sqlalchemy import func
 from models import db
@@ -42,8 +45,29 @@ def manage_products():
 @admin_required
 def add_product():
     username = request.form.get("username", "").strip()
-    profile_image = request.form.get("profile_image", "").strip()
-    gallery_images = request.form.get("gallery_images", "").strip()
+    upload_folder = os.path.join('static', 'uploads')
+    os.makedirs(upload_folder, exist_ok=True)
+
+    # 1. Lưu ảnh đại diện
+    profile_image_url = ""
+    profile_file = request.files.get('profile_image_file')
+    if profile_file and profile_file.filename:
+        ext = os.path.splitext(secure_filename(profile_file.filename))[1]
+        filename = f"{uuid.uuid4().hex}{ext}"
+        profile_file.save(os.path.join(upload_folder, filename))
+        profile_image_url = f"/static/uploads/{filename}"
+
+    # 2. Lưu nhiều ảnh chi tiết
+    gallery_urls = []
+    gallery_files = request.files.getlist('gallery_files')
+    for file in gallery_files:
+        if file and file.filename:
+            ext = os.path.splitext(secure_filename(file.filename))[1]
+            filename = f"{uuid.uuid4().hex}{ext}"
+            file.save(os.path.join(upload_folder, filename))
+            gallery_urls.append(f"/static/uploads/{filename}")
+
+    gallery_images_str = "\n".join(gallery_urls)
     category = request.form.get("category", "").strip()
     description = request.form.get("description", "").strip()
     status = request.form.get("status", "Demo Standard").strip()
@@ -72,14 +96,14 @@ def add_product():
         flash("A listing with that username already exists.", "danger")
         return redirect(url_for("admin.manage_products"))
 
-    if not profile_image:
+    if not profile_image_url:
         seed = username.replace("@", "")
-        profile_image = f"https://api.dicebear.com/7.x/shapes/svg?seed={seed}"
+        profile_image_url = f"https://api.dicebear.com/7.x/shapes/svg?seed={seed}"
 
     product = Product(
         username=username,
-        profile_image=profile_image,
-        gallery_images=gallery_images,
+        profile_image=profile_image_url,
+        gallery_images=gallery_images_str,
         followers=followers,
         likes=likes,
         category=category,

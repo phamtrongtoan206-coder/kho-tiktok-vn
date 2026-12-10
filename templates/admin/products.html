@@ -9,7 +9,7 @@
             <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">&larr; Bảng điều khiển</a>
         </div>
 
-        <form action="{{ url_for('admin.add_product') }}" method="POST" class="glass form-card mt-1">
+        <form action="{{ url_for('admin.add_product') }}" method="POST" <form action="{{ url_for('admin.add_product') }}" method="POST" enctype="multipart/form-data" class="glass form-card mt-1">
             <h3>Thêm Kênh Mới</h3>
             <div class="form-grid">
                 <input type="text" name="username" placeholder="@tenkenh.demo" required>
@@ -19,8 +19,8 @@
                 <input type="number" name="price" placeholder="Giá bán (VNĐ)" required min="1000" step="10000">
                 <input type="text" name="status" placeholder="Trạng thái" value="Demo Xác thực">
             </div>
-            <input type="url" name="profile_image" placeholder="Link ảnh đại diện (không bắt buộc)" class="mt-1">
-            <textarea name="gallery_images" rows="3" placeholder="Link các ảnh chi tiết kênh (dán mỗi dòng 1 link ảnh)..." class="mt-1"></textarea>
+            <input type="file" name="profile_image_file" accept="image/*" title="Chọn ảnh đại diện">
+            <input type="file" name="gallery_files" accept="image/*" multiple title="Chọn nhiều ảnh chi tiết kênh">
             <textarea name="description" rows="2" placeholder="Mô tả chi tiết kênh..." required class="mt-1"></textarea>
             <div class="checkbox-row mt-1">
                 <label class="checkbox-label">
