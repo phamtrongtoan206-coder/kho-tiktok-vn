@@ -1,4 +1,5 @@
-from flask import Blueprint, render_template, request, redirect, url_for, session, flash
+from flask import Blueprint, render_template, request, redirect, url_for, session, flash, jsonify
+import re
 from models import db
 from models.product import Product
 from models.order import Order, OrderItem
@@ -112,3 +113,30 @@ def order_confirmation(order_id):
         flash("Unauthorized access to order.", "danger")
         return redirect(url_for("main.index"))
     return render_template("order_confirmation.html", order=order)
+@cart_bp.route("/api/sepay-webhook", methods=["POST"])
+def sepay_webhook():
+    auth_header = request.headers.get("Authorization", "")
+    if auth_header != "Apikey KHO_TIKTOK_SECRET_2026":
+        return jsonify({"success": False, "message": "Unauthorized"}), 401
+
+    data = request.get_json(silent=True) or {}
+    content = data.get("content", "")
+    transfer_amount = float(data.get("transferAmount", 0))
+    transfer_type = data.get("transferType", "")
+
+    if transfer_type != "in":
+        return jsonify({"success": True, "message": "Ignored"}), 200
+
+    match = re.search(r"DH(\d+)", content, re.IGNORECASE)
+    if not match:
+        return jsonify({"success": False, "message": "Order ID not found"}), 200
+
+    order_id = int(match.group(1))
+    order = Order.query.get(order_id)
+
+    if order and transfer_amount >= order.total_price:
+        order.status = "Completed"
+        db.session.commit()
+        return jsonify({"success": True, "message": f"Order #{order_id} paid"}), 200
+
+    return jsonify({"success": False, "message": "Order not found or insufficient amount"}), 200

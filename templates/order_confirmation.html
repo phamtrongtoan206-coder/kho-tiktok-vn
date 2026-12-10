@@ -6,16 +6,31 @@
     <div class="container">
         <div class="glass confirmation-card">
             <div class="confirm-icon"><i class="fa-solid fa-circle-check"></i></div>
-            <h1>Đặt Hàng Demo <span class="gradient-text">Thành Công</span></h1>
+            <h1>Đặt Hàng <span class="gradient-text">Thành Công</span></h1>
             <p class="muted">Mã đơn #{{ order.id }} &bull; {{ order.created_at.strftime('%d/%m/%Y %H:%M') }}</p>
 
             <div class="confirm-details">
                 <div class="summary-line"><span>Người mua</span><strong>{{ order.full_name }}</strong></div>
                 <div class="summary-line"><span>Email</span><strong>{{ order.contact_email }}</strong></div>
                 <div class="summary-line"><span>Trạng thái</span><strong class="text-cyan">{{ order.status }}</strong></div>
-                <div class="summary-line"><span>Tổng tiền (Demo)</span><strong class="price">{{ "{:,.0f}".format(order.total_price) }}đ</strong></div>
+                <div class="summary-line"><span>Tổng tiền </span><strong class="price">{{ "{:,.0f}".format(order.total_price) }}đ</strong></div>
             </div>
+<div class="qr-payment-box" style="text-align: center; margin-top: 20px; padding: 20px; border: 1px solid rgba(255,255,255,0.15); border-radius: 12px;">
+    <h4>Quét mã QR để thanh toán tự động</h4>
 
+    <!-- Thay MB, 0847378555 và HOANG%20NGUYEN%20NHAT bằng thông tin ngân hàng của bạn -->
+    <img src="https://img.vietqr.io/image/MB-0987654321-compact2.png?amount={{ order.total_price | int }}&addInfo=DH{{ order.id }}&accountName=HOANG%20NGUYEN%20NHAT"
+         alt="Mã QR Thanh Toán"
+         style="max-width: 260px; border-radius: 10px; margin: 12px auto; display: block;">
+
+    <p style="font-size: 0.95rem; color: #ddd;">
+        Nội dung chuyển khoản: <strong style="color: #00f2fe;">DH{{ order.id }}</strong><br>
+        Số tiền: <strong>{{ "{:,.0f}".format(order.total_price) }} VNĐ</strong>
+    </p>
+    <p style="font-size: 0.85rem; color: #aaa;">
+        (Hệ thống sẽ tự động xác nhận sau 5–10 giây kể từ khi chuyển khoản thành công)
+    </p>
+</div>
             <div class="mt-1">
                 <a href="{{ url_for('auth.profile') }}" class="btn btn-primary">Xem lịch sử đơn hàng</a>
                 <a href="{{ url_for('products.list_products') }}" class="btn btn-outline">Tiếp tục xem kho</a>
