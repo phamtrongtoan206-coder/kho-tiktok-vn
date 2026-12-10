@@ -88,14 +88,13 @@ def checkout():
             contact_email=contact_email,
             payment_method=payment_method,
             total_price=sum(p.price for p in fresh_items),
-            status="Completed (Demo)",
+            status="Pending",
         )
         db.session.add(order)
         db.session.flush()
 
         for product in fresh_items:
             db.session.add(OrderItem(order_id=order.id, product_id=product.id, price=product.price))
-            product.is_available = False
 
         db.session.commit()
         session["cart"] = []
@@ -134,9 +133,12 @@ def sepay_webhook():
     order_id = int(match.group(1))
     order = Order.query.get(order_id)
 
-    if order and transfer_amount >= order.total_price:
-        order.status = "Completed"
-        db.session.commit()
+        if order and transfer_amount >= order.total_price:
+            order.status = "Completed"
+            for item in order.items:
+                if item.product:
+                    item.product.is_available = False
+            db.session.commit()
         return jsonify({"success": True, "message": f"Order #{order_id} paid"}), 200
 
     return jsonify({"success": False, "message": "Order not found or insufficient amount"}), 200
