@@ -118,5 +118,64 @@
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
     <script src="{{ url_for('static', filename='js/animations.js') }}"></script>
     {% block scripts %}{% endblock %}
+<!-- Nút mở Chatbot nổi -->
+<div id="ai-chat-btn" onclick="toggleChat()" style="position:fixed; bottom:24px; right:24px; width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,#00f2ea,#ff0050); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 4px 16px rgba(0,0,0,0.3); z-index:9999; font-size:24px;">
+    💬
+</div>
+
+<!-- Khung Chatbot -->
+<div id="ai-chat-box" style="display:none; position:fixed; bottom:92px; right:24px; width:330px; height:430px; background:#0f172a; border:1px solid rgba(255,255,255,0.12); border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,0.5); z-index:9999; flex-direction:column; overflow:hidden; font-family:inherit;">
+    <div style="padding:12px 16px; background:rgba(255,255,255,0.05); border-bottom:1px solid rgba(255,255,255,0.1); display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-weight:600; color:#fff; font-size:14px;">🤖 Trợ lý Kho Tiktok VN</span>
+        <span onclick="toggleChat()" style="cursor:pointer; color:#94a3b8; font-size:18px;">✕</span>
+    </div>
+
+    <div id="ai-chat-messages" style="flex:1; padding:12px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; font-size:13px;">
+        <div style="background:rgba(255,255,255,0.08); color:#e2e8f0; padding:8px 12px; border-radius:12px; align-self:flex-start; max-width:85%;">
+            Chào bạn! Mình có thể hỗ trợ gì cho bạn về việc mua kênh hoặc thanh toán không ạ?
+        </div>
+    </div>
+
+    <div style="padding:10px; border-top:1px solid rgba(255,255,255,0.1); display:flex; gap:8px;">
+        <input id="ai-chat-input" type="text" placeholder="Nhập câu hỏi..." onkeypress="if(event.key==='Enter') sendChat()" style="flex:1; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:8px 10px; color:#fff; font-size:13px; outline:none;">
+        <button onclick="sendChat()" style="background:#00f2ea; color:#000; border:none; border-radius:8px; padding:0 14px; font-weight:600; cursor:pointer; font-size:13px;">Gửi</button>
+    </div>
+</div>
+
+<script>
+function toggleChat() {
+    const box = document.getElementById("ai-chat-box");
+    box.style.display = box.style.display === "none" ? "flex" : "none";
+}
+
+async function sendChat() {
+    const input = document.getElementById("ai-chat-input");
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    const container = document.getElementById("ai-chat-messages");
+    container.innerHTML += `<div style="background:#2563eb; color:#fff; padding:8px 12px; border-radius:12px; align-self:flex-end; max-width:85%;">${msg}</div>`;
+    input.value = "";
+    container.scrollTop = container.scrollHeight;
+
+    const loadingId = "loading-" + Date.now();
+    container.innerHTML += `<div id="${loadingId}" style="color:#94a3b8; font-size:12px; align-self:flex-start;">Đang trả lời...</div>`;
+    container.scrollTop = container.scrollHeight;
+
+    try {
+        const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({message: msg})
+        });
+        const data = await res.json();
+        document.getElementById(loadingId).remove();
+        container.innerHTML += `<div style="background:rgba(255,255,255,0.08); color:#e2e8f0; padding:8px 12px; border-radius:12px; align-self:flex-start; max-width:85%; white-space:pre-line;">${data.reply}</div>`;
+    } catch {
+        document.getElementById(loadingId).innerText = "Lỗi kết nối, vui lòng thử lại.";
+    }
+    container.scrollTop = container.scrollHeight;
+}
+</script>
 </body>
 </html>

@@ -1,9 +1,20 @@
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, request, jsonify
+from google import genai
 from models.product import Product
 from models.user import User
 from models.order import Order
 
 main_bp = Blueprint("main", __name__)
+ai_client = genai.Client()
+
+SYSTEM_PROMPT = """
+Bạn là trợ lý ảo CSKH của sàn giao dịch Kho Tiktok VN.
+Nhiệm vụ: Tư vấn ngắn gọn, thân thiện, chính xác cho khách hàng bằng tiếng Việt.
+Thông tin shop:
+- Chuyên cung cấp kênh TikTok sạch, minh bạch chỉ số, hỗ trợ đổi thông tin chính chủ.
+- Thanh toán: Chuyển khoản tự động qua mã VietQR (xác nhận trong 5-10 giây).
+- Bảo hành & Hỗ trợ: Nếu cần gặp nhân viên trực tiếp, hướng dẫn khách bấm vào mục Contact trên thanh menu hoặc liên hệ Zalo/Hotline: 0847.378.555.
+"""
 
 
 @main_bp.route("/")
@@ -64,3 +75,24 @@ def index():
 @main_bp.route("/contact")
 def contact():
     return render_template("contact.html")
+@main_bp.route("/api/chat", methods=["POST"])
+def ai_chat():
+    data = request.get_json(silent=True) or {}
+    user_message = data.get("message", "").strip()
+    if not user_message:
+        return jsonify({"reply": "Bạn cần hỗ trợ thông tin gì ạ?"})
+
+    try:
+        interaction = ai_client.interactions.create(
+            model="gemini-4-hydrogen",
+            system_instruction=SYSTEM_PROMPT,
+            input=user_message,
+            generation_config={
+                "temperature": 0.7,
+                "max_output_tokens": 500,
+                "thinking_level": "low",
+            },
+        )
+        return jsonify({"reply": interaction.output_text})
+    except Exception:
+        return jsonify({"reply": "Hệ thống đang bận, bạn vui lòng nhắn qua Zalo 0847.378.555 để được hỗ trợ ngay nhé!"})
