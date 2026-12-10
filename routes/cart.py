@@ -133,12 +133,12 @@ def sepay_webhook():
     order_id = int(match.group(1))
     order = Order.query.get(order_id)
 
-        if order and transfer_amount >= order.total_price:
+    if order and transfer_amount >= order.total_price:
             order.status = "Completed"
             for item in order.items:
                 if item.product:
                     item.product.is_available = False
-            db.session.commit()
-        return jsonify({"success": True, "message": f"Order #{order_id} paid"}), 200
+    db.session.commit()
+    return jsonify({"success": True, "message": f"Order #{order_id} paid"}), 200
 
     return jsonify({"success": False, "message": "Order not found or insufficient amount"}), 200
