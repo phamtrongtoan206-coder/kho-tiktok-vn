@@ -152,13 +152,44 @@
 <script>
 let chatJustDragged = false;
 
+function positionChatBox() {
+    const btn = document.getElementById("ai-chat-btn");
+    const box = document.getElementById("ai-chat-box");
+    if (!btn || !box || box.style.display === "none") return;
+
+    const btnRect = btn.getBoundingClientRect();
+    const boxW = 330;
+    const boxH = 430;
+    const gap = 12;
+
+    let left = btnRect.right - boxW;
+    if (left < 10) left = btnRect.left;
+    if (left + boxW > window.innerWidth - 10) left = window.innerWidth - boxW - 10;
+    left = Math.max(10, left);
+
+    let top = btnRect.top - boxH - gap;
+    if (top < 10) top = btnRect.bottom + gap;
+    if (top + boxH > window.innerHeight - 10) {
+        top = Math.max(10, window.innerHeight - boxH - 10);
+    }
+
+    box.style.right = "auto";
+    box.style.bottom = "auto";
+    box.style.left = left + "px";
+    box.style.top = top + "px";
+}
+
 function toggleChat() {
     if (chatJustDragged) {
         chatJustDragged = false;
         return;
     }
     const box = document.getElementById("ai-chat-box");
-    box.style.display = box.style.display === "none" ? "flex" : "none";
+    const isHidden = box.style.display === "none" || box.style.display === "";
+    box.style.display = isHidden ? "flex" : "none";
+    if (isHidden) {
+        positionChatBox();
+    }
 }
     function sendQuick(text) {
     document.getElementById("ai-chat-input").value = text;
@@ -192,10 +223,12 @@ async function sendChat() {
     }
     container.scrollTop = container.scrollHeight;
 }
-function makeDraggable(el, handle) {
-    let isDragging = false, startX, startY, origX, origY;
+function makeDraggable(el, handle, syncBox = false) {
+    let isDragging = false, startX, startY, origX, origY, rafId = null;
     const dragTarget = handle || el;
     dragTarget.style.cursor = "grab";
+    dragTarget.style.touchAction = "none";
+    dragTarget.style.userSelect = "none";
 
     const start = (e) => {
         isDragging = true;
@@ -211,6 +244,7 @@ function makeDraggable(el, handle) {
         el.style.left = origX + "px";
         el.style.top = origY + "px";
         dragTarget.style.cursor = "grabbing";
+        document.body.style.userSelect = "none";
     };
 
     const move = (e) => {
@@ -218,17 +252,24 @@ function makeDraggable(el, handle) {
         const point = e.touches ? e.touches[0] : e;
         const dx = point.clientX - startX;
         const dy = point.clientY - startY;
-        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
             chatJustDragged = true;
         }
-        el.style.left = Math.max(0, Math.min(window.innerWidth - el.offsetWidth, origX + dx)) + "px";
-        el.style.top = Math.max(0, Math.min(window.innerHeight - el.offsetHeight, origY + dy)) + "px";
         if (e.cancelable) e.preventDefault();
+
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(() => {
+            el.style.left = Math.max(0, Math.min(window.innerWidth - el.offsetWidth, origX + dx)) + "px";
+            el.style.top = Math.max(0, Math.min(window.innerHeight - el.offsetHeight, origY + dy)) + "px";
+            if (syncBox) positionChatBox();
+        });
     };
 
     const end = () => {
+        if (!isDragging) return;
         isDragging = false;
         dragTarget.style.cursor = "grab";
+        document.body.style.userSelect = "";
         setTimeout(() => { chatJustDragged = false; }, 50);
     };
 
@@ -241,7 +282,7 @@ function makeDraggable(el, handle) {
     document.addEventListener("touchend", end);
 }
 
-makeDraggable(document.getElementById("ai-chat-btn"));
+makeDraggable(document.getElementById("ai-chat-btn"), null, true);
 makeDraggable(
     document.getElementById("ai-chat-box"),
     document.querySelector("#ai-chat-box > div:first-child")
