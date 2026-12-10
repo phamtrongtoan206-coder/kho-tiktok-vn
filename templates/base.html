@@ -150,11 +150,17 @@
 </div>
 
 <script>
+let chatJustDragged = false;
+
 function toggleChat() {
+    if (chatJustDragged) {
+        chatJustDragged = false;
+        return;
+    }
     const box = document.getElementById("ai-chat-box");
     box.style.display = box.style.display === "none" ? "flex" : "none";
 }
-function sendQuick(text) {
+    function sendQuick(text) {
     document.getElementById("ai-chat-input").value = text;
     sendChat();
 }
@@ -186,6 +192,60 @@ async function sendChat() {
     }
     container.scrollTop = container.scrollHeight;
 }
+function makeDraggable(el, handle) {
+    let isDragging = false, startX, startY, origX, origY;
+    const dragTarget = handle || el;
+    dragTarget.style.cursor = "grab";
+
+    const start = (e) => {
+        isDragging = true;
+        chatJustDragged = false;
+        const point = e.touches ? e.touches[0] : e;
+        startX = point.clientX;
+        startY = point.clientY;
+        const rect = el.getBoundingClientRect();
+        origX = rect.left;
+        origY = rect.top;
+        el.style.right = "auto";
+        el.style.bottom = "auto";
+        el.style.left = origX + "px";
+        el.style.top = origY + "px";
+        dragTarget.style.cursor = "grabbing";
+    };
+
+    const move = (e) => {
+        if (!isDragging) return;
+        const point = e.touches ? e.touches[0] : e;
+        const dx = point.clientX - startX;
+        const dy = point.clientY - startY;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+            chatJustDragged = true;
+        }
+        el.style.left = Math.max(0, Math.min(window.innerWidth - el.offsetWidth, origX + dx)) + "px";
+        el.style.top = Math.max(0, Math.min(window.innerHeight - el.offsetHeight, origY + dy)) + "px";
+        if (e.cancelable) e.preventDefault();
+    };
+
+    const end = () => {
+        isDragging = false;
+        dragTarget.style.cursor = "grab";
+        setTimeout(() => { chatJustDragged = false; }, 50);
+    };
+
+    dragTarget.addEventListener("mousedown", start);
+    document.addEventListener("mousemove", move);
+    document.addEventListener("mouseup", end);
+
+    dragTarget.addEventListener("touchstart", start, { passive: true });
+    document.addEventListener("touchmove", move, { passive: false });
+    document.addEventListener("touchend", end);
+}
+
+makeDraggable(document.getElementById("ai-chat-btn"));
+makeDraggable(
+    document.getElementById("ai-chat-box"),
+    document.querySelector("#ai-chat-box > div:first-child")
+);
 </script>
 </body>
 </html>
