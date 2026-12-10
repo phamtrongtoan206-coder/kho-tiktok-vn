@@ -13,7 +13,7 @@ class Product(db.Model):
     category = db.Column(db.String(60), nullable=False)
     description = db.Column(db.Text, nullable=False)
     price = db.Column(db.Float, nullable=False)
-    status = db.Column(db.String(40), default="Demo Standard", nullable=False)
+    status = db.Column(db.String(40), default="Standard", nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     is_available = db.Column(db.Boolean, default=True, nullable=False)
     is_featured = db.Column(db.Boolean, default=False, nullable=False)

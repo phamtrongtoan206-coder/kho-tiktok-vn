@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Thanh Toán Demo — Kho Tiktok VN{% endblock %}
+{% block title %}Thanh Toán — Kho Tiktok VN{% endblock %}
 
 {% block content %}
 <section class="section">
@@ -27,9 +27,9 @@
                 </div>
                 <label class="checkbox-label">
                     <input type="checkbox" name="terms_accepted" required>
-                    <span>Tôi hiểu đây là thanh toán Demo giả lập và tuân thủ điều khoản nền tảng.</span>
+                    <span>Tôi hiểu đây là thanh toán giả lập và tuân thủ điều khoản nền tảng.</span>
                 </label>
-                <button type="submit" class="btn btn-primary btn-block mt-1">Xác nhận đơn Demo ({{ "{:,.0f}".format(total) }}đ)</button>
+                <button type="submit" class="btn btn-primary btn-block mt-1">Xác nhận đơn ({{ "{:,.0f}".format(total) }}đ)</button>
             </form>
 
             <aside class="cart-summary glass">

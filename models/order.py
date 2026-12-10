@@ -9,7 +9,7 @@ class Order(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
     full_name = db.Column(db.String(120), nullable=False)
     contact_email = db.Column(db.String(120), nullable=False)
-    payment_method = db.Column(db.String(50), default="Demo Escrow", nullable=False)
+    payment_method = db.Column(db.String(50), default="Escrow", nullable=False)
     total_price = db.Column(db.Float, nullable=False)
     status = db.Column(db.String(40), default="Completed (Demo)", nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)

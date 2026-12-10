@@ -70,7 +70,7 @@ def add_product():
     gallery_images_str = "\n".join(gallery_urls)
     category = request.form.get("category", "").strip()
     description = request.form.get("description", "").strip()
-    status = request.form.get("status", "Demo Standard").strip()
+    status = request.form.get("status", "Standard").strip()
     ownership_verified = request.form.get("ownership_verified")
 
     try:

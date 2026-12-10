@@ -66,14 +66,14 @@ def checkout():
     if request.method == "POST":
         full_name = request.form.get("full_name", "").strip()
         contact_email = request.form.get("contact_email", "").strip()
-        payment_method = request.form.get("payment_method", "Demo Escrow")
+        payment_method = request.form.get("payment_method", "Escrow")
         terms_accepted = request.form.get("terms_accepted")
 
         if not full_name or not contact_email:
             flash("Please fill in your full name and contact email.", "danger")
             return render_template("checkout.html", items=items, total=total)
         if not terms_accepted:
-            flash("You must acknowledge the demo checkout and platform compliance terms.", "danger")
+            flash("You must acknowledge the checkout and platform compliance terms.", "danger")
             return render_template("checkout.html", items=items, total=total)
 
         fresh_items = Product.query.filter(Product.id.in_([i.id for i in items])).all()
@@ -99,7 +99,7 @@ def checkout():
 
         db.session.commit()
         session["cart"] = []
-        flash("Demo order confirmed successfully.", "success")
+        flash("Order confirmed successfully.", "success")
         return redirect(url_for("cart.order_confirmation", order_id=order.id))
 
     return render_template("checkout.html", items=items, total=total)

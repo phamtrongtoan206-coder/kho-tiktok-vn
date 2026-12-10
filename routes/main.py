@@ -37,7 +37,7 @@ def index():
         {
             "name": "Minh Anh",
             "role": "Chủ shop thời trang",
-            "text": "Giao diện dễ nhìn, lọc nhanh theo số lượng follower và chủ đề. Trải nghiệm đặt hàng demo rất mượt.",
+            "text": "Giao diện dễ nhìn, lọc nhanh theo số lượng follower và chủ đề. Trải nghiệm đặt hàng rất mượt.",
             "rating": 5,
         },
         {
