@@ -61,3 +61,6 @@ def index():
         stats=stats,
         reviews=reviews,
     )
+@main_bp.route("/contact")
+def contact():
+    return render_template("contact.html")

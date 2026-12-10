@@ -28,6 +28,7 @@
             <nav class="nav-links" id="nav-links">
                 <a href="{{ url_for('main.index') }}">Trang chủ</a>
                 <a href="{{ url_for('products.list_products') }}">Kho tài khoản</a>
+                <a href="{{ url_for('main.contact') }}">Contact</a>
                 {% if current_user and current_user.is_admin %}
                     <a href="{{ url_for('admin.dashboard') }}" class="admin-pill">Quản trị</a>
                 {% endif %}
