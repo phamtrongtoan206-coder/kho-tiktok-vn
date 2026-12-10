@@ -4,8 +4,8 @@
 {% block content %}
 <section class="section">
     <div class="container">
-        <h1>Thanh Toán <span class="gradient-text">Demo</span></h1>
-        <p class="muted">Quy trình thanh toán giả lập, không phát sinh giao dịch tiền thật.</p>
+        <h1>Thanh Toán <span class="gradient-text"></span></h1>
+        <p class="muted">Quy trình thanh toán. </p>
 
         <div class="cart-layout mt-1">
             <form method="POST" action="{{ url_for('cart.checkout') }}" class="glass form-card">
@@ -19,15 +19,15 @@
                     <input type="email" id="contact_email" name="contact_email" value="{{ current_user.email }}" required>
                 </div>
                 <div class="form-group">
-                    <label for="payment_method">Phương thức thanh toán (Demo)</label>
+                    <label for="payment_method">Phương thức thanh toán </label>
                     <select id="payment_method" name="payment_method">
-                        <option value="Chuyển khoản VietQR (Demo)">Chuyển khoản VietQR (Mô phỏng)</option>
-                        <option value="Trung gian Demo">Giao dịch trung gian (Mô phỏng)</option>
+                        <option value="Chuyển khoản VietQR">Chuyển khoản VietQR </option>
+                        <option value="Trung gian">Giao dịch trung gian</option>
                     </select>
                 </div>
                 <label class="checkbox-label">
                     <input type="checkbox" name="terms_accepted" required>
-                    <span>Tôi hiểu đây là thanh toán giả lập và tuân thủ điều khoản nền tảng.</span>
+                    <span>Tôi hiểu và tuân thủ điều khoản nền tảng.</span>
                 </label>
                 <button type="submit" class="btn btn-primary btn-block mt-1">Xác nhận đơn ({{ "{:,.0f}".format(total) }}đ)</button>
             </form>

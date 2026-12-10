@@ -31,6 +31,36 @@
         (Hệ thống sẽ tự động xác nhận sau 5–10 giây kể từ khi chuyển khoản thành công)
     </p>
 </div>
+            <!-- Khung hướng dẫn nhận acc & QR Zalo -->
+<div style="margin-top: 24px; background: rgba(0, 242, 234, 0.06); border: 1px solid rgba(0, 242, 234, 0.3); border-radius: 14px; padding: 20px; text-align: center;">
+    <h3 style="color: #00f2ea; margin: 0 0 10px 0; font-size: 17px;">📌 Hướng dẫn nhận tài khoản TikTok</h3>
+
+    <div style="background: rgba(255,255,255,0.06); border: 1px dashed rgba(0,242,234,0.5); border-radius: 10px; padding: 10px; margin-bottom: 14px;">
+        <span style="font-size: 12px; color: #94a3b8; display: block;">MÃ ĐƠN HÀNG CỦA BẠN</span>
+        <strong id="order-code-text" style="font-size: 18px; color: #fff; letter-spacing: 1px;">#{{ order.id }}</strong>
+        <button type="button" onclick="copyOrderCode()" style="margin-left: 8px; background: #00f2ea; color: #000; border: none; border-radius: 6px; padding: 3px 10px; font-size: 12px; font-weight: 600; cursor: pointer;">Copy</button>
+    </div>
+
+    <p style="text-align: left; font-size: 13.5px; color: #e2e8f0; line-height: 1.6; margin-bottom: 16px;">
+        1. Sau khi thanh toán thành công, bấm <strong>Copy</strong> mã đơn hàng ở trên.<br>
+        2. Mở Zalo và quét mã QR bên dưới để nhắn trực tiếp cho chủ shop (<strong>Nguyên Nhật</strong>).<br>
+        3. Gửi <strong>Mã đơn hàng</strong> để được bàn giao tài khoản TikTok và hỗ trợ đổi thông tin chính chủ ngay lập tức.
+    </p>
+
+    <div style="background: #fff; padding: 10px; border-radius: 12px; display: inline-block;">
+        <img src="{{ url_for('static', filename='images/zalo-qr.jpg') }}" alt="QR Zalo Nguyên Nhật" style="width: 200px; height: auto; display: block; border-radius: 8px;">
+    </div>
+    <p style="font-size: 12px; color: #94a3b8; margin: 8px 0 0 0;">Zalo hỗ trợ: <strong>Nguyên Nhật</strong></p>
+</div>
+
+<script>
+function copyOrderCode() {
+    const code = document.getElementById("order-code-text").innerText;
+    navigator.clipboard.writeText(code).then(() => {
+        alert("Đã sao chép mã đơn hàng: " + code);
+    });
+}
+</script>
             <div class="mt-1">
                 <a href="{{ url_for('auth.profile') }}" class="btn btn-primary">Xem lịch sử đơn hàng</a>
                 <a href="{{ url_for('products.list_products') }}" class="btn btn-outline">Tiếp tục xem kho</a>
