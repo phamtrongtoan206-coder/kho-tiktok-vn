@@ -134,6 +134,13 @@
         <div style="background:rgba(255,255,255,0.08); color:#e2e8f0; padding:8px 12px; border-radius:12px; align-self:flex-start; max-width:85%;">
             Chào bạn! Mình có thể hỗ trợ gì cho bạn về việc mua kênh hoặc thanh toán không ạ?
         </div>
+        <!-- Các nút câu hỏi gợi ý tự động -->
+        <div id="ai-quick-replies" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:2px;">
+            <button onclick="sendQuick('Hướng dẫn mình thanh toán VietQR')" style="background:rgba(0,242,234,0.12); color:#00f2ea; border:1px solid rgba(0,242,234,0.35); border-radius:14px; padding:5px 10px; font-size:12px; cursor:pointer;">💳 Thanh toán VietQR</button>
+            <button onclick="sendQuick('Mua kênh có bảo hành không?')" style="background:rgba(0,242,234,0.12); color:#00f2ea; border:1px solid rgba(0,242,234,0.35); border-radius:14px; padding:5px 10px; font-size:12px; cursor:pointer;">🛡️ Chính sách bảo hành</button>
+            <button onclick="sendQuick('Có hỗ trợ đổi thông tin chính chủ không?')" style="background:rgba(0,242,234,0.12); color:#00f2ea; border:1px solid rgba(0,242,234,0.35); border-radius:14px; padding:5px 10px; font-size:12px; cursor:pointer;">🔑 Đổi thông tin chính chủ</button>
+            <button onclick="sendQuick('Mình muốn gặp nhân viên tư vấn trực tiếp')" style="background:rgba(0,242,234,0.12); color:#00f2ea; border:1px solid rgba(0,242,234,0.35); border-radius:14px; padding:5px 10px; font-size:12px; cursor:pointer;">📞 Gặp nhân viên</button>
+        </div>
     </div>
 
     <div style="padding:10px; border-top:1px solid rgba(255,255,255,0.1); display:flex; gap:8px;">
@@ -147,7 +154,10 @@ function toggleChat() {
     const box = document.getElementById("ai-chat-box");
     box.style.display = box.style.display === "none" ? "flex" : "none";
 }
-
+function sendQuick(text) {
+    document.getElementById("ai-chat-input").value = text;
+    sendChat();
+}
 async function sendChat() {
     const input = document.getElementById("ai-chat-input");
     const msg = input.value.trim();
