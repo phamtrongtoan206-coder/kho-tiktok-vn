@@ -8,7 +8,15 @@ from models.user import User
 from models.product import Product
 from models.order import Order
 from routes import admin_required
+import cloudinary
+import cloudinary.uploader
 
+cloudinary.config(
+    cloud_name=os.environ.get("CLOUDINARY_CLOUD_NAME"),
+    api_key=os.environ.get("CLOUDINARY_API_KEY"),
+    api_secret=os.environ.get("CLOUDINARY_API_SECRET"),
+    secure=True
+)
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
 
@@ -52,20 +60,16 @@ def add_product():
     profile_image_url = ""
     profile_file = request.files.get('profile_image_file')
     if profile_file and profile_file.filename:
-        ext = os.path.splitext(secure_filename(profile_file.filename))[1]
-        filename = f"{uuid.uuid4().hex}{ext}"
-        profile_file.save(os.path.join(upload_folder, filename))
-        profile_image_url = f"/static/uploads/{filename}"
+        upload_result = cloudinary.uploader.upload(profile_file)
+        profile_image_url = upload_result["secure_url"]
 
     # 2. Lưu nhiều ảnh chi tiết
     gallery_urls = []
     gallery_files = request.files.getlist('gallery_files')
     for file in gallery_files:
         if file and file.filename:
-            ext = os.path.splitext(secure_filename(file.filename))[1]
-            filename = f"{uuid.uuid4().hex}{ext}"
-            file.save(os.path.join(upload_folder, filename))
-            gallery_urls.append(f"/static/uploads/{filename}")
+            upload_result = cloudinary.uploader.upload(file)
+            gallery_urls.append(upload_result["secure_url"])
 
     gallery_images_str = "\n".join(gallery_urls)
     category = request.form.get("category", "").strip()
