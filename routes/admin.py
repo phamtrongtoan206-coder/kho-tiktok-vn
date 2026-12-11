@@ -52,76 +52,79 @@ def manage_products():
 @admin_bp.route("/products/add", methods=["POST"])
 @admin_required
 def add_product():
-    username = request.form.get("username", "").strip()
-    upload_folder = os.path.join('static', 'uploads')
-    os.makedirs(upload_folder, exist_ok=True)
-
-    # 1. Lưu ảnh đại diện
-    profile_image_url = ""
-    profile_file = request.files.get('profile_image_file')
-    if profile_file and profile_file.filename:
-        upload_result = cloudinary.uploader.upload(profile_file)
-        profile_image_url = upload_result["secure_url"]
-
-    # 2. Lưu nhiều ảnh chi tiết
-    gallery_urls = []
-    gallery_files = request.files.getlist('gallery_files')
-    for file in gallery_files:
-        if file and file.filename:
-            upload_result = cloudinary.uploader.upload(file)
-            gallery_urls.append(upload_result["secure_url"])
-
-    gallery_images_str = "\n".join(gallery_urls)
-    category = request.form.get("category", "").strip()
-    description = request.form.get("description", "").strip()
-    status = request.form.get("status", "Standard").strip()
-    ownership_verified = request.form.get("ownership_verified")
-
     try:
-        followers = int(request.form.get("followers", 0))
-        likes = int(request.form.get("likes", 0))
-        price = float(request.form.get("price", 0))
-    except ValueError:
-        flash("Followers, likes, and price must be valid numbers.", "danger")
+        username = request.form.get("username", "").strip()
+        upload_folder = os.path.join('static', 'uploads')
+        os.makedirs(upload_folder, exist_ok=True)
+
+        # 1. Lưu ảnh đại diện
+        profile_image_url = ""
+        profile_file = request.files.get('profile_image_file')
+        if profile_file and profile_file.filename:
+            upload_result = cloudinary.uploader.upload(profile_file)
+            profile_image_url = upload_result["secure_url"]
+
+        # 2. Lưu nhiều ảnh chi tiết
+        gallery_urls = []
+        gallery_files = request.files.getlist('gallery_files')
+        for file in gallery_files:
+            if file and file.filename:
+                upload_result = cloudinary.uploader.upload(file)
+                gallery_urls.append(upload_result["secure_url"])
+
+        gallery_images_str = "\n".join(gallery_urls)
+        category = request.form.get("category", "").strip()
+        description = request.form.get("description", "").strip()
+        status = request.form.get("status", "Standard").strip()
+        ownership_verified = request.form.get("ownership_verified")
+
+        try:
+            followers = int(request.form.get("followers", 0))
+            likes = int(request.form.get("likes", 0))
+            price = float(request.form.get("price", 0))
+        except ValueError:
+            flash("Followers, likes, and price must be valid numbers.", "danger")
+            return redirect(url_for("admin.manage_products"))
+
+        if not username or not category or not description or price <= 0:
+            flash("All required fields must be valid.", "danger")
+            return redirect(url_for("admin.manage_products"))
+
+        if not ownership_verified:
+            flash("You must confirm ownership/authorization verification before adding a listing.", "danger")
+            return redirect(url_for("admin.manage_products"))
+
+        if not username.startswith("@"):
+            username = f"@{username}"
+
+        if Product.query.filter_by(username=username).first():
+            flash("A listing with that username already exists.", "danger")
+            return redirect(url_for("admin.manage_products"))
+
+        if not profile_image_url:
+            seed = username.replace("@", "")
+            profile_image_url = f"https://api.dicebear.com/7.x/shapes/svg?seed={seed}"
+
+        product = Product(
+            username=username,
+            profile_image=profile_image_url,
+            gallery_images=gallery_images_str,
+            followers=followers,
+            likes=likes,
+            category=category,
+            description=description,
+            price=price,
+            status=status,
+            is_available=True,
+            is_featured=bool(request.form.get("is_featured")),
+        )
+        db.session.add(product)
+        db.session.commit()
+        flash(f"Listing {username} created successfully.", "success")
         return redirect(url_for("admin.manage_products"))
-
-    if not username or not category or not description or price <= 0:
-        flash("All required fields must be valid.", "danger")
-        return redirect(url_for("admin.manage_products"))
-
-    if not ownership_verified:
-        flash("You must confirm ownership/authorization verification before adding a listing.", "danger")
-        return redirect(url_for("admin.manage_products"))
-
-    if not username.startswith("@"):
-        username = f"@{username}"
-
-    if Product.query.filter_by(username=username).first():
-        flash("A listing with that username already exists.", "danger")
-        return redirect(url_for("admin.manage_products"))
-
-    if not profile_image_url:
-        seed = username.replace("@", "")
-        profile_image_url = f"https://api.dicebear.com/7.x/shapes/svg?seed={seed}"
-
-    product = Product(
-        username=username,
-        profile_image=profile_image_url,
-        gallery_images=gallery_images_str,
-        followers=followers,
-        likes=likes,
-        category=category,
-        description=description,
-        price=price,
-        status=status,
-        is_available=True,
-        is_featured=bool(request.form.get("is_featured")),
-    )
-    db.session.add(product)
-    db.session.commit()
-    flash(f"Listing {username} created successfully.", "success")
-    return redirect(url_for("admin.manage_products"))
-
+    except Exception as e:
+        print("LOI ADD PRODUCT:", str(e), flush=True)
+        return f"Lỗi chi tiết: {str(e)}", 500
 
 @admin_bp.route("/products/edit/<int:product_id>", methods=["POST"])
 @admin_required
