@@ -139,6 +139,8 @@ def sepay_webhook():
                 if item.product:
                     item.product.is_available = False
     db.session.commit()
+    if request.form.get('buy_now') == '1':
+        return redirect(url_for('cart.checkout'))
     return jsonify({"success": True, "message": f"Order #{order_id} paid"}), 200
 
     return jsonify({"success": False, "message": "Order not found or insufficient amount"}), 200
