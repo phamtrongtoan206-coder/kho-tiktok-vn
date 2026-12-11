@@ -152,9 +152,16 @@ def edit_product(product_id):
 @admin_required
 def delete_product(product_id):
     product = Product.query.get_or_404(product_id)
-    db.session.delete(product)
-    db.session.commit()
-    flash(f"Deleted {product.username}.", "info")
+    try:
+        db.session.delete(product)
+        db.session.commit()
+        flash(f"Đã xóa {product.username}.", "info")
+    except Exception as e:
+        db.session.rollback()
+        # Nếu vướng đơn hàng/giỏ hàng thì chuyển sang ẩn thay vì xóa cứng
+        product.is_available = False
+        db.session.commit()
+        flash(f"Tài khoản {product.username} đã có đơn hàng nên được chuyển sang trạng thái Ẩn.", "warning")
     return redirect(url_for("admin.manage_products"))
 
 
