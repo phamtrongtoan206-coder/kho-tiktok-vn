@@ -32,6 +32,8 @@ def add_to_cart(product_id):
     product = Product.query.get_or_404(product_id)
     if not product.is_available:
         flash("This listing is no longer available.", "danger")
+        if request.form.get('buy_now') == '1':
+            return redirect(url_for('cart.checkout'))
         return redirect(request.referrer or url_for("products.list_products"))
 
     cart = session.get("cart", [])
