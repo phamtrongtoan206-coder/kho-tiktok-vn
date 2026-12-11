@@ -32,7 +32,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 });
 
-function openEditModal(id, category, followers, likes, price, status, available, featured, description) {
+function openEditModal(id, category, followers, likes, price, status, available, featured, description,username) {
     const modal = document.getElementById("edit-modal");
     const form = document.getElementById("edit-form");
     form.action = `/admin/products/edit/${id}`;
@@ -44,6 +44,7 @@ function openEditModal(id, category, followers, likes, price, status, available,
     document.getElementById("edit-available").checked = available;
     document.getElementById("edit-featured").checked = featured;
     document.getElementById("edit-description").value = description;
+    document.getElementById("edit-username").value = username;
     modal.classList.add("open");
 }
 

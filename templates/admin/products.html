@@ -12,7 +12,7 @@
         <form action="{{ url_for('admin.add_product') }}" method="POST" <form action="{{ url_for('admin.add_product') }}" method="POST" enctype="multipart/form-data" class="glass form-card mt-1">
             <h3>Thêm Kênh Mới</h3>
             <div class="form-grid">
-                <input type="text" name="username" placeholder="@tenkenh.demo" required>
+                <input type="text" name="username" placeholder="@tenkenh" required>
                 <input type="text" name="category" placeholder="Danh mục (VD: Game & Esports)" required>
                 <input type="number" name="followers" placeholder="Số lượng Follower" required min="0">
                 <input type="number" name="likes" placeholder="Tổng lượt thích" required min="0">
@@ -49,7 +49,7 @@
                         <td>{{ "{:,.0f}".format(p.price) }}đ</td>
                         <td>{{ "Còn hàng" if p.is_available else "Đã bán" }}</td>
                         <td class="actions-cell">
-                            <button type="button" class="btn btn-outline btn-sm" onclick="openEditModal({{ p.id }}, '{{ p.category }}', {{ p.followers }}, {{ p.likes }}, {{ p.price }}, '{{ p.status }}', {{ 'true' if p.is_available else 'false' }}, {{ 'true' if p.is_featured else 'false' }}, `{{ p.description|replace('`', '') }}`)">Sửa</button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="openEditModal({{ p.id }}, '{{ p.category }}', {{ p.followers }}, {{ p.likes }}, {{ p.price }}, '{{ p.status }}', {{ 'true' if p.is_available else 'false' }}, {{ 'true' if p.is_featured else 'false' }}, `{{ p.description|replace('`', '') }}, '{{ p.username }}`)">Sửa</button>
                             <form action="{{ url_for('admin.delete_product', product_id=p.id) }}" method="POST" onsubmit="return confirm('Bạn có chắc muốn xóa kênh này?')">
                                 <button type="submit" class="btn btn-ghost btn-sm text-pink">Xóa</button>
                             </form>
@@ -70,6 +70,7 @@
         </div>
         <form id="edit-form" method="POST">
             <div class="form-grid">
+                <input type="text" id="edit-username" name="username" placeholder="Tên kênh (@...)" required>
                 <input type="text" id="edit-category" name="category" required>
                 <input type="number" id="edit-followers" name="followers" required>
                 <input type="number" id="edit-likes" name="likes" required>
